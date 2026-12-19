@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Golden Tasks</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    min-height: 100vh;
+    font-family: Arial, sans-serif;
+    background: #080808;
+    color: white;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+}
+
+.container {
+    width: 100%;
+    max-width: 480px;
+    background: #141414;
+    padding: 30px;
+    border-radius: 20px;
+    border: 1px solid #a88936;
+    box-shadow: 0 0 35px #d4af3720;
+}
+
+.header {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.logo {
+    width: 65px;
+    height: 65px;
+    background: linear-gradient(135deg, #f5d76e, #a47c18);
+    color: black;
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 35px;
+    margin: auto;
+    font-weight: bold;
+}
+
+h1 {
+    color: #d4af37;
+    margin-top: 15px;
+    font-size: 30px;
+}
+
+.header p {
+    color: #999;
+    margin-top: 8px;
+    font-size: 14px;
+}
+
+.input-box {
+    display: flex;
+    gap: 10px;
+}
+
+input {
+    width: 100%;
+    min-width: 0;
+    padding: 14px;
+    border-radius: 10px;
+    border: 1px solid #66531f;
+    background: #222;
+    color: white;
+    outline: none;
+}
+
+input:focus {
+    border-color: #d4af37;
+}
+
+button {
+    border: none;
+    cursor: pointer;
+    border-radius: 10px;
+    font-weight: bold;
+    transition: 0.3s;
+}
+
+.add-btn {
+    padding: 12px 18px;
+    background: #d4af37;
+    color: black;
+    white-space: nowrap;
+}
+
+.add-btn:hover {
+    background: #ffe17b;
+}
+
+.stats {
+    display: flex;
+    justify-content: space-around;
+    margin: 25px 0;
+    padding: 18px 5px;
+    background: #202020;
+    border-radius: 12px;
+    border: 1px solid #333;
+}
+
+.stat {
+    text-align: center;
+}
+
+.stat h2 {
+    color: #d4af37;
+    font-size: 25px;
+}
+
+.stat p {
+    color: #999;
+    font-size: 12px;
+    margin-top: 5px;
+}
+
+h3 {
+    color: #d4af37;
+    margin-bottom: 15px;
+}
+
+ul {
+    list-style: none;
+}
+
+li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 14px;
+    background: #222;
+    border: 1px solid #38301b;
+    border-radius: 10px;
+    margin-bottom: 10px;
+}
+
+.task-text {
+    flex: 1;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+}
+
+.completed {
+    text-decoration: line-through;
+    color: #777;
+}
+
+.actions {
+    display: flex;
+    gap: 6px;
+}
+
+.done-btn {
+    background: #d4af37;
+    color: black;
+    padding: 8px;
+}
+
+.delete-btn {
+    background: #a52a2a;
+    color: white;
+    padding: 8px;
+}
+
+.done-btn:hover {
+    background: #ffe17b;
+}
+
+.delete-btn:hover {
+    background: #e53935;
+}
+
+.empty {
+    text-align: center;
+    color: #777;
+    padding: 25px 5px;
+}
+
+.footer {
+    text-align: center;
+    margin-top: 25px;
+    color: #777;
+    font-size: 12px;
+}
+
+@media (max-width: 380px) {
+    .container {
+        padding: 18px;
+    }
+
+    .input-box {
+        gap: 6px;
+    }
+
+    .add-btn {
+        padding: 10px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+
+        <div class="logo">✓</div>
+
+        <h1>GOLDEN TASKS</h1>
+
+        <p>Plan your day. Achieve your goals.</p>
+
+    </div>
+
+    <div class="input-box">
+
+        <input
+            type="text"
+            id="taskInput"
+            placeholder="Write your task..."
+        >
+
+        <button class="add-btn" id="addBtn">
+            + Add
+        </button>
+
+    </div>
+
+    <div class="stats">
+
+        <div class="stat">
+            <h2 id="total">0</h2>
+            <p>Total Tasks</p>
+        </div>
+
+        <div class="stat">
+            <h2 id="completed">0</h2>
+            <p>Completed</p>
+        </div>
+
+        <div class="stat">
+            <h2 id="remaining">0</h2>
+            <p>Remaining</p>
+        </div>
+
+    </div>
+
+    <h3>My Tasks</h3>
+
+    <ul id="taskList"></ul>
+
+    <div class="footer">
+        GOLDEN TASKS © 2026
+    </div>
+
+</div>
+
+<script>
+
+const taskInput = document.getElementById("taskInput");
+
+const addBtn = document.getElementById("addBtn");
+
+const taskList = document.getElementById("taskList");
+
+const total = document.getElementById("total");
+
+const completed = document.getElementById("completed");
+
+const remaining = document.getElementById("remaining");
+
+let tasks = [];
+
+function updateStats() {
+
+    const completedCount = tasks.filter(
+        task => task.done
+    ).length;
+
+    total.textContent = tasks.length;
+
+    completed.textContent = completedCount;
+
+    remaining.textContent =
+        tasks.length - completedCount;
+
+}
+
+function renderTasks() {
+
+    taskList.innerHTML = "";
+
+    if (tasks.length === 0) {
+
+        taskList.innerHTML =
+            '<div class="empty">No tasks yet. Add your first task!</div>';
+
+    }
+
+    tasks.forEach((task, index) => {
+
+        const li = document.createElement("li");
+
+        const span = document.createElement("span");
+
+        span.textContent = task.name;
+
+        span.className = "task-text";
+
+        if (task.done) {
+
+            span.classList.add("completed");
+
+        }
+
+        span.addEventListener("click", () => {
+
+            tasks[index].done = !tasks[index].done;
+
+            renderTasks();
+
+        });
+
+        const actions = document.createElement("div");
+
+        actions.className = "actions";
+
+        const doneBtn = document.createElement("button");
+
+        doneBtn.textContent = task.done ? "Undo" : "Done";
+
+        doneBtn.className = "done-btn";
+
+        doneBtn.addEventListener("click", () => {
+
+            tasks[index].done = !tasks[index].done;
+
+            renderTasks();
+
+        });
+
+        const deleteBtn = document.createElement("button");
+
+        deleteBtn.textContent = "Delete";
+
+        deleteBtn.className = "delete-btn";
+
+        deleteBtn.addEventListener("click", () => {
+
+            tasks.splice(index, 1);
+
+            renderTasks();
+
+        });
+
+        actions.appendChild(doneBtn);
+
+        actions.appendChild(deleteBtn);
+
+        li.appendChild(span);
+
+        li.appendChild(actions);
+
+        taskList.appendChild(li);
+
+    });
+
+    updateStats();
+
+}
+
+function addTask() {
+
+    const taskName = taskInput.value.trim();
+
+    if (taskName === "") {
+
+        alert("Please write a task first!");
+
+        return;
+
+    }
+
+    tasks.push({
+
+        name: taskName,
+
+        done: false
+
+    });
+
+    taskInput.value = "";
+
+    renderTasks();
+
+}
+
+addBtn.addEventListener("click", addTask);
+
+taskInput.addEventListener("keydown", (event) => {
+
+    if (event.key === "Enter") {
+
+        addTask();
+
+    }
+
+});
+
+renderTasks();
+
+</script>
+
+</body>
+</html>
